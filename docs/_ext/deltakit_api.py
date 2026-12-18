@@ -306,7 +306,7 @@ def _irdl_fields(cls: type) -> list[tuple[str, str, OperandOrResultDef | RegionD
     definition = _irdl_definition(cls)
     if definition is None:
         return []
-    if issubclass(cls, ParametrizedAttribute):
+    if isinstance(definition, ParamAttrDef):
         return [(name, "parameter", field) for name, field in definition.parameters]
     groups = [
         (definition.operands, "operand"),
