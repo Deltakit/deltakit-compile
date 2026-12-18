@@ -301,7 +301,7 @@ def _field_kind(definition: object, noun: str) -> str:
     return noun
 
 
-def _irdl_fields(cls: type) -> list[tuple[str, str, object]]:
+def _irdl_fields(cls: type) -> list[tuple[str, str, OperandOrResultDef | RegionDef | AttrOrPropDef | SuccessorDef | ParamDef]]:
     """The name, kind and definition of each field of an operation or attribute."""
     definition = _irdl_definition(cls)
     if definition is None:
