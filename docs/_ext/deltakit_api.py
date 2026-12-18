@@ -371,7 +371,7 @@ def _irdl_lines(cls: type) -> list[str]:
     definition = _irdl_definition(cls)
     if definition is None:
         return []
-    if issubclass(cls, IRDLOperation):
+    if isinstance(definition, OpDef):
         header = [f":Operation name: ``{definition.name}``"]
         if definition.assembly_format:
             header.append(f":Assembly format: ``{' '.join(definition.assembly_format.split())}``")
