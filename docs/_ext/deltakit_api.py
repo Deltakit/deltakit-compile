@@ -40,15 +40,31 @@ from sphinx.pycode import ModuleAnalyzer
 from sphinx.util.docutils import SphinxDirective
 from sphinx.util.parsing import nested_parse_to_nodes
 from xdsl.dialects.builtin import ArrayOfConstraint, IntAttrConstraint
-from xdsl.ir import ParamAttrDef, ParametrizedAttribute
+from xdsl.ir import ParametrizedAttribute
 from xdsl.irdl import (
     AllOf,
     AnyAttr,
     AnyOf,
+    AttrConstraint,
+    AttributeDef,
+    AttrOrPropDef,
     BaseAttr,
     EqAttrConstraint,
+    IntConstraint,
     IRDLOperation,
+    OpDef,
+    OperandDef,
+    OperandOrResultDef,
+    OptionalDef,
     ParamAttrConstraint,
+    ParamAttrDef,
+    ParamDef,
+    PropertyDef,
+    RangeConstraint,
+    RegionDef,
+    ResultDef,
+    SuccessorDef,
+    VariadicDef,
 )
 
 if TYPE_CHECKING:
@@ -283,45 +299,58 @@ class ApiClass(SphinxDirective):
 # -- IRDL definitions ------------------------------------------------------------------------------
 
 
-def _irdl_definition(cls: type) -> Any:
-    """The IRDL definition of a concrete operation or attribute, or ``None`` for anything else."""
-    if not issubclass(cls, IRDLOperation | ParametrizedAttribute):
-        return None
-    if not isinstance(getattr(cls, "name", None), str):
-        return None
-    return cls.get_irdl_definition()
+# The definition of a field of an operation, or of a parameter of an attribute.
+IRDLField = OperandOrResultDef | AttrOrPropDef | RegionDef | SuccessorDef | ParamDef
 
 
-def _field_kind(definition: object, noun: str) -> str:
-    kind = type(definition).__name__
-    if kind.startswith("Var"):
-        return f"variadic {noun}"
-    if kind.startswith("Opt"):
+def _irdl_definition(cls: type) -> OpDef | ParamAttrDef | None:
+    """The IRDL definition of an operation or attribute, or ``None`` for anything else.
+
+    Only the classes that ``irdl_op_definition`` or ``irdl_attr_definition`` define have one. On
+    any other subclass of ``IRDLOperation`` or ``ParametrizedAttribute``, such as an abstract base
+    class, ``get_irdl_definition`` returns ``None`` despite its type hint.
+    """
+    if issubclass(cls, IRDLOperation | ParametrizedAttribute):
+        return cls.get_irdl_definition()
+    return None
+
+
+def _field_kind(field: IRDLField, noun: str) -> str:
+    # An optional field is also variadic: it holds zero or one value.
+    if isinstance(field, OptionalDef):
         return f"optional {noun}"
+    if isinstance(field, VariadicDef):
+        return f"variadic {noun}"
     return noun
 
 
-def _irdl_fields(cls: type) -> list[tuple[str, str, OperandOrResultDef | RegionDef | AttrOrPropDef | SuccessorDef | ParamDef]]:
+def _irdl_fields(cls: type) -> list[tuple[str, str, IRDLField]]:
     """The name, kind and definition of each field of an operation or attribute."""
     definition = _irdl_definition(cls)
     if definition is None:
         return []
     if isinstance(definition, ParamAttrDef):
-        return [(name, "parameter", field) for name, field in definition.parameters]
-    groups = [
-        (definition.operands, "operand"),
-        (definition.results, "result"),
-        (list(definition.properties.items()), "property"),
-        (list(definition.attributes.items()), "attribute"),
-        (definition.regions, "region"),
-        (definition.successors, "successor"),
-    ]
-    return [
-        (name, _field_kind(field, noun), field) for fields, noun in groups for name, field in fields
-    ]
+        return [(name, "parameter", param) for name, param in definition.parameters]
+
+    fields: list[tuple[str, str, IRDLField]] = []
+    for name, operand in definition.operands:
+        fields.append((name, _field_kind(operand, "operand"), operand))
+    for name, result in definition.results:
+        fields.append((name, _field_kind(result, "result"), result))
+    for name, prop in definition.properties.items():
+        fields.append((name, _field_kind(prop, "property"), prop))
+    for name, attr in definition.attributes.items():
+        fields.append((name, _field_kind(attr, "attribute"), attr))
+    for name, region in definition.regions:
+        fields.append((name, _field_kind(region, "region"), region))
+    for name, successor in definition.successors:
+        fields.append((name, _field_kind(successor, "successor"), successor))
+    return fields
 
 
-def _constraint(constraint: AttrConstraint|RangeConstraint|IntConstraint, *, in_intersection: bool = False) -> str:
+def _constraint(
+    constraint: AttrConstraint | RangeConstraint | IntConstraint, *, in_intersection: bool = False
+) -> str:
     """A constraint as the type it allows, such as ``QubitType | QubitRegType``.
 
     Constraints that narrow another one, by a length, a variable shared between fields or the
@@ -375,7 +404,9 @@ def _irdl_lines(cls: type) -> list[str]:
         header = [f":Operation name: ``{definition.name}``"]
         if definition.assembly_format:
             header.append(f":Assembly format: ``{' '.join(definition.assembly_format.split())}``")
-        if traits := ", ".join(f"``{type(t).__name__}``" for t in definition.traits):
+        # xDSL keeps the traits in a set: sort them, so every build lists them in the same order.
+        trait_names = sorted(type(trait).__name__ for trait in definition.traits)
+        if traits := ", ".join(f"``{name}``" for name in trait_names):
             header.append(f":Traits: {traits}")
     else:
         header = [f":Attribute name: ``{definition.name}``"]
@@ -406,6 +437,21 @@ def _irdl_lines(cls: type) -> list[str]:
 def _append_irdl(
     _app: Sphinx, what: str, _name: str, obj: object, _options: object, lines: list[str]
 ) -> None:
+    """Add the IRDL definition of an operation or attribute to the end of its docstring.
+
+    Sphinx calls this on its ``autodoc-process-docstring`` event, once for each object autodoc
+    documents, with the object's docstring as lines of reStructuredText. Autodoc then shows
+    ``lines`` as the body of the object's entry, so what this appends shows under the class
+    description and above its members.
+
+    Args:
+        _app: The Sphinx application. Unused.
+        what: The kind of object documented, such as ``"class"`` or ``"method"``.
+        _name: The full dotted name of the object. Unused.
+        obj: The object documented.
+        _options: The options given to the autodoc directive. Unused.
+        lines: The lines of the processed docstring, which this changes in place.
+    """
     if what == "class" and inspect.isclass(obj):
         lines.extend(_irdl_lines(obj))
 

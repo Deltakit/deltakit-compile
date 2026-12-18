@@ -56,7 +56,12 @@ test = [
   "coverage >=7.7.0, <8",
   "packaging >=25.0, <27",
 ]
-typing = ["types-PyYAML >=5.4.2, <6"]
+typing = [
+  "types-PyYAML >=5.4.2, <6",
+  # Let mypy check the Sphinx extensions in `docs/_ext`.
+  "sphinx >=8.1, <10",
+  "types-docutils >=0.21, <1",
+]
 lint = [
   { include-group = "typing" },
   "mypy>=2.2.0,<3",
@@ -116,7 +121,7 @@ requires = ["uv_build>=0.9.15"]
 build-backend = "uv_build"
 
 [tool.mypy]
-files = ["src/**/*.py", "tests/unit/**/*.py"]
+files = ["src/**/*.py", "tests/unit/**/*.py", "docs/_ext/**/*.py"]
 enable_error_code = ["deprecated"]
 
 [[tool.mypy.overrides]]
