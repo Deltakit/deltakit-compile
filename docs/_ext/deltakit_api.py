@@ -321,7 +321,7 @@ def _irdl_fields(cls: type) -> list[tuple[str, str, OperandOrResultDef | RegionD
     ]
 
 
-def _constraint(constraint: object, *, in_intersection: bool = False) -> str:
+def _constraint(constraint: AttrConstraint|RangeConstraint|IntConstraint, *, in_intersection: bool = False) -> str:
     """A constraint as the type it allows, such as ``QubitType | QubitRegType``.
 
     Constraints that narrow another one, by a length, a variable shared between fields or the
