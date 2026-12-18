@@ -40,7 +40,7 @@ from sphinx.pycode import ModuleAnalyzer
 from sphinx.util.docutils import SphinxDirective
 from sphinx.util.parsing import nested_parse_to_nodes
 from xdsl.dialects.builtin import ArrayOfConstraint, IntAttrConstraint
-from xdsl.ir import ParametrizedAttribute
+from xdsl.ir import ParamAttrDef, ParametrizedAttribute
 from xdsl.irdl import (
     AllOf,
     AnyAttr,
