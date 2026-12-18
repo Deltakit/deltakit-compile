@@ -393,7 +393,11 @@ def _irdl_lines(cls: type) -> list[str]:
         ]
         for name, kind, field in rows:
             # A region is constrained by the arguments of its entry block. A successor is not.
-            constraint = getattr(field, "constr", None) or getattr(field, "entry_args", None)
+            constraint: AttrConstraint | RangeConstraint | None = None
+            if isinstance(field, RegionDef):
+                constraint = field.entry_args
+            elif isinstance(field, OperandDef | ResultDef | AttributeDef | PropertyDef | ParamDef):
+                constraint = field.constr
             shown = f"``{_constraint(constraint)}``" if constraint is not None else ""
             lines += [f"   * - ``{name}``", f"     - {kind}", f"     - {shown}"]
     return lines
