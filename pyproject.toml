@@ -56,7 +56,12 @@ test = [
   "coverage >=7.7.0, <8",
   "packaging >=25.0, <27",
 ]
-typing = ["types-PyYAML >=5.4.2, <6"]
+typing = [
+  "types-PyYAML >=5.4.2, <6",
+  # Let mypy check the Sphinx extensions in `docs/_ext`.
+  "sphinx >=8.1, <10",
+  "types-docutils >=0.21, <1",
+]
 lint = [
   { include-group = "typing" },
   "mypy>=2.2.0,<3",
@@ -72,6 +77,16 @@ security = [
   "pip-audit>=2.8.0, <3",
   "ochrona >=2.0.2, <3",
 ]
+docs = [
+  "sphinx >=8.1, <10",
+  "myst-nb >=1.2, <2",
+  "sphinx-design >=0.6, <0.8",
+  "sphinxawesome-theme >=5.3, <6.0.7",
+  # Runs the guides' code cells when the docs are built.
+  "ipykernel >=6.29, <8",
+  # Used by the Stim interoperability example in the compilation tutorials.
+  "stim >=1.14, <2",
+]
 release = [
   "python-semantic-release >=10.6.1, <11",
   "packaging >=25.0, <27",
@@ -84,6 +99,7 @@ dev = [
   { include-group = "security" },
   "pre-commit >=4.2, <5",
   "validate-pyproject >=0.24.1, <0.26.0",
+  "rust-just",
 ]
 
 [project.scripts]
@@ -105,7 +121,7 @@ requires = ["uv_build>=0.9.15"]
 build-backend = "uv_build"
 
 [tool.mypy]
-files = ["src/**/*.py", "tests/unit/**/*.py"]
+files = ["src/**/*.py", "tests/unit/**/*.py", "docs/_ext/**/*.py"]
 enable_error_code = ["deprecated"]
 
 [[tool.mypy.overrides]]
@@ -136,6 +152,7 @@ anc = "anc"
 writeable = "writeable" # Used in numpy APIs.
 CPY = "CPY"             # A ruff rule identifier
 ser = "ser"             # Used by a pydantic function.
+Analyzer = "Analyzer"   # Sphinx's ModuleAnalyzer, used by the API reference extension.
 
 [tool.deptry]
 known_first_party = ["deltakit_compile"]
