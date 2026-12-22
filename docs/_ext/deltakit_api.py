@@ -72,6 +72,12 @@ from xdsl.irdl import (
     ResultDef,
     SuccessorDef,
     VariadicDef,
+    ParamDef,
+    PropertyDef,
+    RangeConstraint,
+    RegionDef,
+    ResultDef,
+    SuccessorDef,
 )
 
 if TYPE_CHECKING:
