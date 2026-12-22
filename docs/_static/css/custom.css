@@ -1,0 +1,106 @@
+/* Style overrides for the deltakit-compile documentation, loaded on top of the theme. */
+
+/*
+ * Sidebar entries that lead to another Deltakit documentation site end in an
+ * external-link icon. Line it up with the chevrons of the sections that
+ * expand, and give it the same muted colour.
+ */
+#left-sidebar a.reference.external {
+  justify-content: space-between;
+}
+
+#left-sidebar a.reference.external > svg {
+  flex-shrink: 0;
+  margin-inline: 2px;
+  color: var(--color-muted-foreground);
+}
+
+/*
+ * Python names are long and have no spaces to wrap at. A dotted page title wraps after its dots
+ * (see `_ext/deltakit_api.py`), but one part of it, a type in a signature or a docstring, or an
+ * entry in the page's table of contents can still be wider than its column. Break those mid-name
+ * rather than let them run into the next column or scroll the page sideways.
+ */
+#content {
+  overflow-wrap: break-word;
+}
+
+/* The table of contents shows its entries as inline blocks, which only shrink with `anywhere`. */
+main aside li {
+  overflow-wrap: anywhere;
+}
+
+/* The theme keeps inline code on one line, however long. */
+#content code.literal,
+main aside li code {
+  white-space: normal;
+}
+
+/*
+ * A signature too long for one line lists its parameters one per line (see
+ * `_ext/deltakit_api.py`). Keep the list right under the opening parenthesis.
+ */
+#content dt.sig dl {
+  margin-block: 0;
+}
+
+/*
+ * In the tables of a module page, a description can break mid-word to leave a name the room it
+ * needs, so the table fits its column. On a phone, the names wrap too.
+ */
+table.autosummary td:last-child {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  table.autosummary td {
+    overflow-wrap: anywhere;
+  }
+}
+
+/*
+ * Colour the parts of a signature as a code editor would: keywords such as `class`, type
+ * annotations and default values. The theme shows a whole signature in the text colour.
+ */
+:root {
+  --sig-keyword: #7c3aed;
+  --sig-type: #0f766e;
+  --sig-default: #b45309;
+}
+
+.dark {
+  --sig-keyword: #c4b5fd;
+  --sig-type: #5eead4;
+  --sig-default: #fdba74;
+}
+
+dt.sig .k {
+  color: var(--sig-keyword);
+}
+
+/*
+ * A parameter's annotation is the name that follows the parameter's own. An attribute's
+ * annotation follows its name after a colon, and its value after an equals sign.
+ */
+dt.sig .sig-param > .n ~ .n,
+dt.sig .sig-name ~ .property:has(> .p:first-child),
+dt.sig .sig-return-typehint {
+  color: var(--sig-type);
+}
+
+dt.sig .default_value,
+dt.sig .sig-name ~ .property:has(> .w:first-child) {
+  color: var(--sig-default);
+}
+
+/* Linked types take the colour of their annotation, and punctuation keeps the text colour. */
+dt.sig .sig-param a,
+dt.sig .property a,
+dt.sig .sig-return-typehint a {
+  color: inherit;
+}
+
+dt.sig .p,
+dt.sig .o {
+  color: var(--color-foreground);
+}

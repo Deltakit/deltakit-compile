@@ -13,11 +13,11 @@ kernelspec:
 
 # Getting Started with Circuit Builder API
 
-The Circuit Builder API is a Python-Based Domain Specific Language (DSL) for defining the physical circuits used in QEC experiments. 
+The Circuit Builder API is a Python-Based Domain Specific Language (DSL) for defining the physical circuits used in QEC experiments.
 
-The Circuit Builder is designed for QEC experts, offering features such as automatic detector generation, composable circuit chunks, precise control of parallelism, and control flow, all while being completely code-agnostic. 
+The Circuit Builder is designed for QEC experts, offering features such as automatic detector generation, composable circuit chunks, precise control of parallelism, and control flow, all while being completely code-agnostic.
 
-While it shares infrastructure with the higher-level Logical Assembly API (to learn more about LogASM, see [`logical_assembly_api.ipynb`](../../logical_assembly_api/guides/logical_assembly_api.ipynb)), Circuit Builder offers considerably more freedom in physical circuit design with the caveat that it provides fewer guarantees on the validity of the output.
+While it shares infrastructure with the higher-level Logical Assembly API (to learn more about LogASM, see [Getting Started with Logical Assembly API](../../logical_assembly_api/guides/logical_assembly_api.md)), Circuit Builder offers considerably more freedom in physical circuit design with the caveat that it provides fewer guarantees on the validity of the output.
 
 ```{code-cell} ipython3
 
@@ -117,7 +117,7 @@ circ_builder.gate("CX", [*q[0:2], q[7], q[4]])
 
 Here, qubits are not declared inside circuits, rather, they must be declared in the main LogASM program and passed in as arguments. A good option for improving circuit readability is separating large sets of qubits into registers with descriptive names.
 
-When you are defining these registers, you can omit the number of qubits to create an unsized register. This allows the circuit to accept a `QubitReg` of any size. 
+When you are defining these registers, you can omit the number of qubits to create an unsized register. This allows the circuit to accept a `QubitReg` of any size.
 
 Moreover, qubits can also be measured and their measurements can either be used inside the circuit (detectors, observables) or returned to be used in the context the circuit is called in.
 
@@ -139,7 +139,7 @@ q2_rec.append(ro)
 assert ro == q2_rec[-1]
 ```
 
-When grouping measurements into rounds, the logical assembler, by default, will assume that these measurements are performed in parallel and they are part of the same round. 
+When grouping measurements into rounds, the logical assembler, by default, will assume that these measurements are performed in parallel and they are part of the same round.
 
 If this is not the case (e.g. when using spaced scheduling), measurements can be explicitly assigned to rounds.
 
@@ -243,7 +243,7 @@ det1 = circ_builder.detector([ro[1], ro[3]], coordinates=(0, 1))
 circ_builder.detector_round(det0, det1)
 ```
 
-Notice the difference in how detectors are defined here compared to the traditional way (in e.g. Stim) is that we make detector rounds explicit rather than by convention using a 3rd coordinate dimension to represent time. 
+Notice the difference in how detectors are defined here compared to the traditional way (in e.g. Stim) is that we make detector rounds explicit rather than by convention using a 3rd coordinate dimension to represent time.
 
 This is made to reduce ambiguity further down the compilation flow. Defining coordinates is still possible, they are just not considered meaningful by the logical assembler. Similarly, in scenarios where detector time coordinates would not be useful detector rounds are not required.
 
@@ -309,7 +309,7 @@ obs: Observable = builder.call_circuit(circ(p0))
 p0_val = obs.get_corrected()
 ```
 
-There might be cases where the observable is expected to be defined before the circuit, and the circuit needs to take that observable as an argument and potentially change it before returning it. 
+There might be cases where the observable is expected to be defined before the circuit, and the circuit needs to take that observable as an argument and potentially change it before returning it.
 
 To support this, the circuit can declare the qubits at which it is expecting the observable to be supported on, and the qubits on which it would be returning that observable.
 

@@ -50,7 +50,7 @@ In cases where multiple Pull Requests (PRs) overlap in scope, the Deltakit core 
 
 Duplicate issues are closed with the `duplicate` label and a link to the original. Please add any new comments to the original issue. The authors of the duplicate PR are welcome to review the PR that goes ahead.
 
-If the issue has an active assignee, their PR is reviewed first. PRs from others on an assigned issue may not be reviewed while the assignment is active.  If the issue is unassigned, maintainers may first review the PR that is ready for review first: not a draft, linked to the issue, passing CI, and with the CLA signed. Being opened first does not by itself give priority. 
+If the issue has an active assignee, their PR is reviewed first. PRs from others on an assigned issue may not be reviewed while the assignment is active.  If the issue is unassigned, maintainers may first review the PR that is ready for review first: not a draft, linked to the issue, passing CI, and with the CLA signed. Being opened first does not by itself give priority.
 
 Where multiple PRs target the same feature and are complementary, the Deltakit core team may coordinate the separation of scope and advise on the order in which to review and merge the PRs. All such contributors are recognised as authors.
 
@@ -126,7 +126,7 @@ just docs
 ```
 
 ```sh
-uv run --group docs sphinx-build -W -b html docs docs/_build/html
+uv run --group docs sphinx-build -W --fresh-env -b html docs docs/_build/html
 ```
 
 The generated documentation can then be viewed in any web browser.
