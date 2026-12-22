@@ -79,6 +79,7 @@ from xdsl.irdl import (
     ResultDef,
     SuccessorDef,
 )
+from xdsl.utils.runtime_final import is_runtime_final
 
 if TYPE_CHECKING:
     from types import ModuleType
