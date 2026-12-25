@@ -207,8 +207,13 @@ class DeltakitStimTranslator:
         ssa_qubits: list[SSAValue] = []
 
         for target in targets:
-            if target.is_qubit_target:
-                ssa_qubits.append(self._ensure_qubit_alloc(target.value))
+            if not target.is_qubit_target:
+                msg = (
+                    f"Non-qubit target {target!r} is not supported in "
+                    "Deltakit-Stim qubit gate translation."
+                )
+                raise InvalidInputStimCircuit(msg)
+            ssa_qubits.append(self._ensure_qubit_alloc(target.value))
 
         return ssa_qubits
 
@@ -374,9 +379,27 @@ class DeltakitStimTranslator:
     def _translate_noise(self, instr: CircuitInstruction) -> None:
         """Translate a Deltakit-Stim noise instructions to xDSL ops and add them to
         self.circuit_op."""
-        ssa_targets = self._extract_qubit_targets(instr.targets_copy())
         probabilities = instr.gate_args_copy()
         tag = _get_safe_tag(instr)
+        match NoiseEnum(instr.name):
+            case NoiseEnum.CORRELATED_ERROR:
+                groups = self._extract_mpp_target_and_modifiers_groups(instr.targets_copy())
+                targets = [target for targets, _ in groups for target in targets]
+                modifiers = [modifier for _, modifiers in groups for modifier in modifiers]
+                self.builder.insert(
+                    CorrelatedErrorOp(targets, modifiers, probabilities[0], tag=tag)
+                )
+                return
+            case NoiseEnum.ELSE_CORRELATED_ERROR:
+                groups = self._extract_mpp_target_and_modifiers_groups(instr.targets_copy())
+                targets = [target for targets, _ in groups for target in targets]
+                modifiers = [modifier for _, modifiers in groups for modifier in modifiers]
+                self.builder.insert(
+                    ElseCorrelatedErrorOp(targets, modifiers, probabilities[0], tag=tag)
+                )
+                return
+
+        ssa_targets = self._extract_qubit_targets(instr.targets_copy())
         match NoiseEnum(instr.name):
             case NoiseEnum.DEPOLARIZE1:
                 self.builder.insert(Depolarize1Op(ssa_targets, probabilities[0], tag=tag))
@@ -392,20 +415,6 @@ class DeltakitStimTranslator:
                 self.builder.insert(PauliChannel1Op(ssa_targets, [0, probabilities[0], 0], tag=tag))
             case NoiseEnum.Z_ERROR:
                 self.builder.insert(PauliChannel1Op(ssa_targets, [0, 0, probabilities[0]], tag=tag))
-            case NoiseEnum.CORRELATED_ERROR:
-                groups = self._extract_mpp_target_and_modifiers_groups(instr.targets_copy())
-                targets = [target for targets, _ in groups for target in targets]
-                modifiers = [modifier for _, modifiers in groups for modifier in modifiers]
-                self.builder.insert(
-                    CorrelatedErrorOp(targets, modifiers, probabilities[0], tag=tag)
-                )
-            case NoiseEnum.ELSE_CORRELATED_ERROR:
-                groups = self._extract_mpp_target_and_modifiers_groups(instr.targets_copy())
-                targets = [target for targets, _ in groups for target in targets]
-                modifiers = [modifier for _, modifiers in groups for modifier in modifiers]
-                self.builder.insert(
-                    ElseCorrelatedErrorOp(targets, modifiers, probabilities[0], tag=tag)
-                )
 
     def _translate_leakage(self, instr: CircuitInstruction) -> None:
         """Translate a Deltakit-Stim-specific leakage instruction."""
